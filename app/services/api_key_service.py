@@ -61,6 +61,9 @@ class APIKeyService:
             "last_used_at": document["last_used_at"],
             "is_active": document["is_active"],
         }
+
+    async def revoke_api_key(self, key_id: str) -> bool:
+        return await api_key_repository.revoke(key_id)
     
 api_key_service = APIKeyService()
 

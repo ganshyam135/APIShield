@@ -39,5 +39,25 @@ class APIKeyRepository:
             {"api_key_hash": 0},
         )
 
+    async def revoke(self, key_id: str) -> bool:
+        if not ObjectId.is_valid(key_id):
+            return False
+
+        collection = get_api_keys_collection()
+
+        result = await collection.update_one(
+            {
+                "_id": ObjectId(key_id),
+                "is_active": True,
+            },
+            {
+                "$set": {
+                    "is_active": False,
+                }
+            },
+        )
+
+        return result.modified_count == 1
+
 
 api_key_repository = APIKeyRepository()

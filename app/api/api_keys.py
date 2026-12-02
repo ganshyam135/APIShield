@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, Response, status
 
 from typing import Annotated
 
@@ -40,3 +40,15 @@ async def get_api_key(key_id: str):
         )
 
     return api_key
+
+@router.patch("/{key_id}/revoke", status_code=204)
+async def revoke_api_key(key_id: str):
+    revoked = await api_key_service.revoke_api_key(key_id)
+
+    if not revoked:
+        raise HTTPException(
+            status_code=404,
+            detail="API key not found or already revoked",
+        )
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
