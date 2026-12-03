@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.db import database
 from app.core.logging import logger
 from app.api.api_keys import router as api_key_router
+from app.api.protected import router as protected_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -37,5 +38,6 @@ app = FastAPI(
 
 app.include_router(health_router)
 app.include_router(api_key_router)
+app.include_router(protected_router)
 
 

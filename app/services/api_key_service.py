@@ -64,6 +64,11 @@ class APIKeyService:
 
     async def revoke_api_key(self, key_id: str) -> bool:
         return await api_key_repository.revoke(key_id)
+
+    async def get_api_key_by_hash(self, api_key_hash: str) -> dict | None:
+        document = await api_key_repository.get_by_hash(api_key_hash)
+
+        return document
     
 api_key_service = APIKeyService()
 

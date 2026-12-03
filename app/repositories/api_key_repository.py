@@ -59,5 +59,12 @@ class APIKeyRepository:
 
         return result.modified_count == 1
 
+    async def get_by_hash(self, api_key_hash: str) -> dict | None:
+        collection = get_api_keys_collection()
+
+        return await collection.find_one({
+            "api_key_hash": api_key_hash
+        })
+
 
 api_key_repository = APIKeyRepository()
