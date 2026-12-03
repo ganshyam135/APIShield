@@ -5,13 +5,19 @@ from app.utils.security import hash_api_key
 from typing import Annotated
 
 from fastapi import Depends, Header, HTTPException, status
+from fastapi.security import APIKeyHeader
 
 def get_settings():
     return settings
 
+api_key_header = APIKeyHeader(
+    name="X-API-Key",
+    scheme_name="ApiKeyAuth",
+    auto_error=False,
+)
 
 async def get_api_key(
-    api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+    api_key: Annotated[str | None, Depends(api_key_header)] = None,
 ) -> str:
     if not api_key:
         raise HTTPException(
@@ -33,5 +39,7 @@ async def get_current_api_key(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or revoked API key",
         )
+
+    await api_key_service.mark_api_key_used(str(document["_id"]))
 
     return document

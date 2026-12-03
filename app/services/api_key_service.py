@@ -69,6 +69,9 @@ class APIKeyService:
         document = await api_key_repository.get_by_hash(api_key_hash)
 
         return document
+
+    async def mark_api_key_used(self, key_id: str) -> None:
+        await api_key_repository.update_last_used(key_id)
     
 api_key_service = APIKeyService()
 

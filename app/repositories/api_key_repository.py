@@ -1,6 +1,7 @@
 from app.db.database import get_api_keys_collection
 
 from bson import ObjectId
+from datetime import datetime, timezone
 
 
 class APIKeyRepository:
@@ -65,6 +66,14 @@ class APIKeyRepository:
         return await collection.find_one({
             "api_key_hash": api_key_hash
         })
+
+    async def update_last_used(self, key_id: str) -> None:
+        collection = get_api_keys_collection()
+
+        await collection.update_one(
+            {"_id": ObjectId(key_id)},
+            {"$set": {"last_used_at": datetime.now(timezone.utc)}},
+        )
 
 
 api_key_repository = APIKeyRepository()
