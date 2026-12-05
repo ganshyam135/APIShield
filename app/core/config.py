@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     
     mongodb_url: str
     database_name: str
+    redis_url: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
