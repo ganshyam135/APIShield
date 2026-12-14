@@ -11,6 +11,7 @@ from app.core.logging import logger
 from app.api.api_keys import router as api_key_router
 from app.api.protected import router as protected_router
 from app.db.redis import connect_to_redis, close_redis_connection
+from app.core.middleware import rate_limit_headers_middleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -43,6 +44,8 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan
 )
+
+app.middleware("http")(rate_limit_headers_middleware)
 
 app.include_router(health_router)
 app.include_router(api_key_router)
