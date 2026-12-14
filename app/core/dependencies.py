@@ -1,10 +1,11 @@
 from app.core.config import settings
 from app.services.api_key_service import api_key_service
 from app.utils.security import hash_api_key
+from app.services.rate_limiter import check_rate_limit
 
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status, Request
 from fastapi.security import APIKeyHeader
 
 def get_settings():
@@ -43,3 +44,32 @@ async def get_current_api_key(
     await api_key_service.mark_api_key_used(str(document["_id"]))
 
     return document
+
+async def enforce_rate_limit(
+    request: Request,
+    api_key: dict = Depends(get_current_api_key),
+):
+    allowed, remaining, reset = await check_rate_limit(
+        api_key_id=str(api_key["_id"]),
+        max_requests=settings.RATE_LIMIT_REQUESTS,
+        window_seconds=settings.RATE_LIMIT_WINDOW,
+    )
+
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded. Try again later.",
+            headers={
+                "Retry-After": str(reset),
+                "X-RateLimit-Limit": str(settings.RATE_LIMIT_REQUESTS),
+                "X-RateLimit-Remaining": "0",
+            },
+        )
+
+    request.state.rate_limit_headers = {
+        "X-RateLimit-Limit": str(settings.RATE_LIMIT_REQUESTS),
+        "X-RateLimit-Remaining": str(remaining),
+        "X-RateLimit-Reset": str(reset),
+    }
+
+    return api_key

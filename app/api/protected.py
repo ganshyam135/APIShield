@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 
-from app.core.dependencies import get_current_api_key
+from app.core.dependencies import enforce_rate_limit
 
 router = APIRouter(
     prefix="/protected",
@@ -10,7 +10,7 @@ router = APIRouter(
 
 @router.get("/profile")
 async def protected_profile(
-    api_key: dict = Depends(get_current_api_key),
+    api_key: dict = Depends(enforce_rate_limit),
 ):
     return {
         "message": "You have successfully authenticated!",
