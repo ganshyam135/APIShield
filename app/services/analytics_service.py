@@ -20,12 +20,12 @@ async def record_request_metrics(metrics: dict) -> None:
 async def get_analytics_overview() -> dict:
     redis_client = get_redis()
 
-    total_requests = await redis_client.get(
-        "analytics:total_requests"
+    total_requests = int(
+        await redis_client.get("analytics:total_requests") or 0
     )
 
-    total_latency = await redis_client.get(
-        "analytics:total_latency_ms"
+    total_latency = float(
+        await redis_client.get("analytics:total_latency_ms") or 0
     )
 
     status_keys = await redis_client.keys("analytics:status:*")
@@ -34,21 +34,17 @@ async def get_analytics_overview() -> dict:
 
     for key in status_keys:
         status_code = key.split(":")[-1]
-        count = await redis_client.get(key)
-        status_codes[status_code] = int(count)
-
-    total = int(total_requests or 0)
-    latency = float(total_latency or 0)
+        count = int(await redis_client.get(key) or 0)
+        status_codes[status_code] = count
 
     average_latency = (
-        round(latency / total, 2)
-        if total > 0
+        round(total_latency / total_requests, 2)
+        if total_requests > 0
         else 0
     )
 
     return {
-        "total_requests": total,
+        "total_requests": total_requests,
         "status_codes": status_codes,
         "average_latency_ms": average_latency,
     }
-

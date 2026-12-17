@@ -129,7 +129,7 @@ class ProtectedAuthTests(unittest.IsolatedAsyncioTestCase):
         limiter = AsyncMock(return_value=(True, 4, 60))
 
         with patch("app.core.dependencies.check_rate_limit", limiter):
-            status_code, _, response = await self.request(
+            status_code, headers, response = await self.request(
                 "/protected/profile",
                 api_key=api_key,
             )
@@ -144,6 +144,23 @@ class ProtectedAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(limited_key_id, str(stored["_id"]))
         self.assertEqual(limiter.await_args.kwargs["max_requests"], settings.RATE_LIMIT_REQUESTS)
         self.assertEqual(limiter.await_args.kwargs["window_seconds"], settings.RATE_LIMIT_WINDOW)
+        self.assertEqual(headers[b"x-ratelimit-limit"], str(settings.RATE_LIMIT_REQUESTS).encode())
+        self.assertEqual(headers[b"x-ratelimit-remaining"], b"4")
+        self.assertEqual(headers[b"x-ratelimit-reset"], b"60")
+
+
+    async def test_missing_key_is_rejected_before_rate_limiter(self):
+        limiter = AsyncMock(return_value=(True, 4, 60))
+
+        with patch("app.core.dependencies.check_rate_limit", limiter):
+            status_code, _, response = await self.request(
+                "/protected/profile"
+            )
+
+        self.assertEqual(status_code, 401)
+        self.assertEqual(response["detail"], "Missing API key")
+        limiter.assert_not_awaited()
+
 
     async def test_invalid_key_is_rejected_before_rate_limiter(self):
         limiter = AsyncMock(return_value=(True, 4, 60))
