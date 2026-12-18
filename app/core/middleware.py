@@ -24,6 +24,7 @@ async def rate_limit_headers_middleware(
         "path": request.url.path,
         "status_code": response.status_code,
         "duration_ms": round(process_time * 1000, 2),
+        "api_key_id": getattr(request.state, "api_key_id", None),
     }
 
     try:

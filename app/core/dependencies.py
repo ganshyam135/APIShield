@@ -65,6 +65,8 @@ async def enforce_rate_limit(
                 "X-RateLimit-Remaining": "0",
             },
         )
+    
+    request.state.api_key_id = str(api_key["_id"])
 
     request.state.rate_limit_headers = {
         "X-RateLimit-Limit": str(settings.RATE_LIMIT_REQUESTS),
