@@ -21,13 +21,13 @@ class FakeAnalyticsRedis:
     async def get(self, key):
         return self.data.get(key)
 
-    async def keys(self, pattern):
-        import fnmatch
+    # async def keys(self, pattern):
+    #     import fnmatch
 
-        return [
-            key for key in self.data
-            if fnmatch.fnmatch(key, pattern)
-        ]
+    #     return [
+    #         key for key in self.data
+    #         if fnmatch.fnmatch(key, pattern)
+    #     ]
 
     async def incr(self, key):
         self.data[key] = str(int(self.data.get(key, 0)) + 1)
@@ -38,6 +38,13 @@ class FakeAnalyticsRedis:
             float(self.data.get(key, 0)) + float(amount)
         )
         return float(self.data[key])
+
+    async def scan_iter(self, match, count=100):
+        import fnmatch
+
+        for key in self.data:
+            if fnmatch.fnmatch(key, match):
+                yield key
 
 
 class FakeAPIKeyCollection:

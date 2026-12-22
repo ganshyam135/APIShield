@@ -47,11 +47,12 @@ async def get_analytics_overview() -> dict:
         await redis_client.get("analytics:total_latency_ms") or 0
     )
 
-    status_keys = await redis_client.keys("analytics:status:*")
-
     status_codes = {}
 
-    for key in status_keys:
+    async for key in redis_client.scan_iter(
+        match="analytics:status:*",
+        count=100,
+    ):
         status_code = key.split(":")[-1]
         count = int(await redis_client.get(key) or 0)
         status_codes[status_code] = count
@@ -82,11 +83,12 @@ async def get_api_key_analytics(api_key_id: str) -> dict:
         await redis_client.get(f"{prefix}:total_latency_ms") or 0
     )
 
-    status_keys = await redis_client.keys(f"{prefix}:status:*")
-
     status_codes = {}
 
-    for key in status_keys:
+    async for key in redis_client.scan_iter(
+        match=f"{prefix}:status:*",
+        count=100,
+    ):
         status_code = key.split(":")[-1]
         count = int(await redis_client.get(key) or 0)
         status_codes[status_code] = count
