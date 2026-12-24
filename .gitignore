@@ -25,3 +25,6 @@ htmlcov/
 
 # Windows
 Thumbs.db
+
+#locust
+.env.locust
